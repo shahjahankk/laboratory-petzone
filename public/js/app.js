@@ -1,7 +1,7 @@
 const LabApp = {
   tokenKey: 'lab_token',
   draftKey: 'lab_report_draft',
-  version: 11,
+  version: 12,
 
   getToken() {
     return localStorage.getItem(this.tokenKey) || '';
@@ -514,7 +514,7 @@ const LabApp = {
     `;
   },
 
-  FORM_PANEL_CODES: ['SKIN_SCRAPING', 'ULTRASOUND', 'BLOOD_PARASITE', 'FNA_CYTOLOGY', 'SURGICAL_CONSENT', 'TRAVEL_CERT', 'BLOOD_CROSSMATCH'],
+  FORM_PANEL_CODES: ['SKIN_SCRAPING', 'ULTRASOUND', 'BLOOD_PARASITE', 'FNA_CYTOLOGY', 'SURGICAL_CONSENT', 'TRAVEL_CERT', 'BLOOD_CROSSMATCH', 'FECAL_EXAMINATION'],
   DOC_PANEL_CODES: ['SURGICAL_CONSENT', 'TRAVEL_CERT'],
 
   isFormPanel(code) {
@@ -727,6 +727,54 @@ const LabApp = {
       ...this.emptyCrossmatch(),
       cross_date: d.report_date || this.today(),
       vet_name: d.referring_vet || '',
+      ...saved,
+    };
+  },
+
+  emptyFecal() {
+    return {
+      patient_name: '',
+      species: [],
+      age: '',
+      sex: [],
+      owner: '',
+      date: '',
+      colour: [],
+      consistency: [],
+      mucus: [],
+      blood: [],
+      visible_parasites: [],
+      ova: [],
+      coccidia: [],
+      giardia_cysts: [],
+      trophozoites: [],
+      helminths: [],
+      helminth_other: '',
+      protozoa: [],
+      protozoa_other: '',
+      other_findings: [],
+      final_report: [],
+      final_other: '',
+      microscopic_method: [],
+      remarks: '',
+      examined_by: '',
+    };
+  },
+
+  getFecal(draft) {
+    const d = draft || this.getDraft();
+    const saved = (d.forms && d.forms.FECAL_EXAMINATION) || {};
+    const species = String(d.species || '').toLowerCase();
+    const sex = String(d.sex || '').toLowerCase();
+    return {
+      ...this.emptyFecal(),
+      patient_name: d.pet_name || '',
+      species: species.includes('cat') ? ['cat'] : (species.includes('dog') ? ['dog'] : []),
+      age: d.age || '',
+      sex: sex.includes('female') ? ['female'] : (sex.includes('male') ? ['male'] : []),
+      owner: d.patient_name || '',
+      date: d.report_date || this.today(),
+      examined_by: d.referring_vet || '',
       ...saved,
     };
   },
@@ -1096,6 +1144,75 @@ const LabApp = {
     `;
   },
 
+  renderFecalHtml(data) {
+    const d = { ...this.emptyFecal(), ...(data || {}) };
+    const has = (arr, key) => Array.isArray(arr) && arr.includes(key);
+    const m = (arr, key) => this.mark(has(arr, key));
+    const ticks = (arr, options) => options.map(([key, label]) => `<span>${m(arr, key)} ${label}</span>`).join('');
+    return `
+      <section class="skin-form">
+        <p><strong>PET ZONE ANIMAL HOSPITAL</strong></p>
+        <h2>FECAL EXAMINATION REPORT</h2>
+        <div class="skin-section">
+          <h3>Patient Information</h3>
+          <div class="doc-grid">
+            <p><strong>Patient Name:</strong> ${this.fillLine(d.patient_name)}</p>
+            <p><strong>Species:</strong> ${ticks(d.species, [['cat', 'Cat'], ['dog', 'Dog'], ['other', 'Other']])}</p>
+            <p><strong>Age:</strong> ${this.fillLine(d.age)}</p>
+            <p><strong>Sex:</strong> ${ticks(d.sex, [['male', 'Male'], ['female', 'Female']])}</p>
+            <p><strong>Owner:</strong> ${this.fillLine(d.owner)}</p>
+            <p><strong>Date:</strong> ${this.fillLine(d.date)}</p>
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>1. MACROSCOPIC EXAMINATION</h3>
+          <p><strong>Colour:</strong> ${ticks(d.colour, [['brown', 'Brown'], ['dark_brown', 'Dark Brown'], ['yellow', 'Yellow'], ['green', 'Green'], ['black', 'Black'], ['red', 'Red']])}</p>
+          <p><strong>Consistency:</strong> ${ticks(d.consistency, [['formed', 'Formed'], ['soft', 'Soft'], ['loose', 'Loose'], ['watery', 'Watery'], ['mucoid', 'Mucoid']])}</p>
+          <p><strong>Mucus:</strong> ${ticks(d.mucus, [['present', 'Present'], ['absent', 'Absent']])}</p>
+          <p><strong>Blood:</strong> ${ticks(d.blood, [['present', 'Present'], ['absent', 'Absent']])}</p>
+          <p><strong>Visible Parasites:</strong> ${ticks(d.visible_parasites, [['present', 'Present'], ['absent', 'Absent']])}</p>
+        </div>
+        <div class="skin-section">
+          <h3>2. MICROSCOPIC EXAMINATION</h3>
+          <p><strong>Parasitic Eggs / Ova:</strong> ${ticks(d.ova, [['not_detected', 'Not Detected'], ['detected', 'Detected']])}</p>
+          <p><strong>Coccidia Oocysts:</strong> ${ticks(d.coccidia, [['not_detected', 'Not Detected'], ['detected', 'Detected']])}</p>
+          <p><strong>Giardia Cysts:</strong> ${ticks(d.giardia_cysts, [['not_detected', 'Not Detected'], ['detected', 'Detected']])}</p>
+          <p><strong>Trophozoites:</strong> ${ticks(d.trophozoites, [['not_detected', 'Not Detected'], ['detected', 'Detected']])}</p>
+          <p><strong>Helminth Eggs:</strong></p>
+          <div class="tick-row">
+            ${ticks(d.helminths, [['toxocara', 'Toxocara spp.'], ['ancylostoma', 'Ancylostoma spp.'], ['trichuris', 'Trichuris spp.'], ['taenia', 'Taenia spp.'], ['dipylidium', 'Dipylidium caninum'], ['other', 'Other:']])}
+            <span>${this.fillLine(d.helminth_other)}</span>
+          </div>
+          <p><strong>Protozoa:</strong></p>
+          <div class="tick-row">
+            ${ticks(d.protozoa, [['giardia', 'Giardia spp.'], ['cystoisospora', 'Cystoisospora spp.'], ['cryptosporidium', 'Cryptosporidium spp.'], ['other', 'Other:']])}
+            <span>${this.fillLine(d.protozoa_other)}</span>
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>3. OTHER FINDINGS</h3>
+          <div class="tick-row">
+            ${ticks(d.other_findings, [['rbcs', 'RBCs'], ['wbcs', 'WBCs'], ['food', 'Undigested Food Particles'], ['fat', 'Fat Globules'], ['bacterial', 'Excessive Bacterial Flora'], ['yeast', 'Yeast'], ['none', 'No Significant Abnormality']])}
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>4. FINAL REPORT</h3>
+          <div class="tick-row">
+            ${ticks(d.final_report, [['normal', 'NORMAL FECAL EXAMINATION'], ['parasitic', 'PARASITIC INFECTION DETECTED'], ['protozoal', 'PROTOZOAL INFECTION DETECTED'], ['inflammation', 'INTESTINAL INFLAMMATION SUSPECTED'], ['other', 'OTHER:']])}
+            <span>${this.fillLine(d.final_other)}</span>
+          </div>
+          <p><strong>Microscopic Method:</strong> ${ticks(d.microscopic_method, [['direct_smear', 'Direct Smear'], ['flotation', 'Flotation'], ['sedimentation', 'Sedimentation']])}</p>
+          <p><strong>Remarks:</strong></p>
+          ${this.fillBlock(d.remarks, 2)}
+          <div class="doc-grid">
+            <p><strong>Examined By:</strong> ${this.fillLine(d.examined_by)}</p>
+            <p><strong>Signature &amp; Stamp:</strong> <span class="blank-line wide"></span></p>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
   renderSpecialPanelHtml(code, draftOrReport) {
     const c = String(code || '').toUpperCase();
     const forms = (draftOrReport && draftOrReport.forms) || {};
@@ -1106,6 +1223,7 @@ const LabApp = {
     if (c === 'SURGICAL_CONSENT') return this.renderConsentHtml(this.getConsent(draftOrReport));
     if (c === 'TRAVEL_CERT') return this.renderTravelHtml(this.getTravel(draftOrReport));
     if (c === 'BLOOD_CROSSMATCH') return this.renderCrossmatchHtml(this.getCrossmatch(draftOrReport));
+    if (c === 'FECAL_EXAMINATION') return this.renderFecalHtml(this.getFecal(draftOrReport));
     return '';
   },
 

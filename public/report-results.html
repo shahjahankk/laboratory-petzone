@@ -148,7 +148,7 @@
     </div>
   </div>
 
-  <script src="/api/static/app.js?v=33"></script>
+  <script src="/api/static/app.js?v=35"></script>
   <script>
     let allPanels = [];
     let species = 'Dog';
@@ -847,6 +847,63 @@
       `;
     }
 
+    function fecalFormHtml(data) {
+      const d = { ...LabApp.emptyFecal(), ...(data || {}) };
+      const on = (arr, key) => Array.isArray(arr) && arr.includes(key);
+      const checkGroup = (name, label, options) => `
+        <div class="field-row">
+          <label class="main-label">${label}</label>
+          <div class="tick-grid">
+            ${options.map(([value, text]) => tick(name, value, text, on(d[name], value))).join('')}
+          </div>
+        </div>`;
+      return `
+        <div class="skin-editor" id="fecalForm">
+          <p class="hint" style="margin-top:0;">Patient details are filled from the report. Tick the findings below. Signatures always print blank.</p>
+
+          <h4>Patient Information</h4>
+          <div class="doc-edit-grid">
+            ${field('fe_patient_name', 'Patient Name', d.patient_name)}
+            ${checkGroup('fe_species', 'Species', [['cat', 'Cat'], ['dog', 'Dog'], ['other', 'Other']])}
+            ${field('fe_age', 'Age', d.age)}
+            ${checkGroup('fe_sex', 'Sex', [['male', 'Male'], ['female', 'Female']])}
+            ${field('fe_owner', 'Owner', d.owner)}
+            ${field('fe_date', 'Date', d.date)}
+          </div>
+
+          <h4>1. MACROSCOPIC EXAMINATION</h4>
+          ${checkGroup('fe_colour', 'Colour', [['brown', 'Brown'], ['dark_brown', 'Dark Brown'], ['yellow', 'Yellow'], ['green', 'Green'], ['black', 'Black'], ['red', 'Red']])}
+          ${checkGroup('fe_consistency', 'Consistency', [['formed', 'Formed'], ['soft', 'Soft'], ['loose', 'Loose'], ['watery', 'Watery'], ['mucoid', 'Mucoid']])}
+          ${checkGroup('fe_mucus', 'Mucus', [['present', 'Present'], ['absent', 'Absent']])}
+          ${checkGroup('fe_blood', 'Blood', [['present', 'Present'], ['absent', 'Absent']])}
+          ${checkGroup('fe_visible_parasites', 'Visible Parasites', [['present', 'Present'], ['absent', 'Absent']])}
+
+          <h4>2. MICROSCOPIC EXAMINATION</h4>
+          ${checkGroup('fe_ova', 'Parasitic Eggs / Ova', [['not_detected', 'Not Detected'], ['detected', 'Detected']])}
+          ${checkGroup('fe_coccidia', 'Coccidia Oocysts', [['not_detected', 'Not Detected'], ['detected', 'Detected']])}
+          ${checkGroup('fe_giardia_cysts', 'Giardia Cysts', [['not_detected', 'Not Detected'], ['detected', 'Detected']])}
+          ${checkGroup('fe_trophozoites', 'Trophozoites', [['not_detected', 'Not Detected'], ['detected', 'Detected']])}
+          ${checkGroup('fe_helminths', 'Helminth Eggs', [['toxocara', 'Toxocara spp.'], ['ancylostoma', 'Ancylostoma spp.'], ['trichuris', 'Trichuris spp.'], ['taenia', 'Taenia spp.'], ['dipylidium', 'Dipylidium caninum'], ['other', 'Other']])}
+          ${field('fe_helminth_other', 'Helminth Eggs Other', d.helminth_other)}
+          ${checkGroup('fe_protozoa', 'Protozoa', [['giardia', 'Giardia spp.'], ['cystoisospora', 'Cystoisospora spp.'], ['cryptosporidium', 'Cryptosporidium spp.'], ['other', 'Other']])}
+          ${field('fe_protozoa_other', 'Protozoa Other', d.protozoa_other)}
+
+          <h4>3. OTHER FINDINGS</h4>
+          ${checkGroup('fe_other_findings', 'Other Findings', [['rbcs', 'RBCs'], ['wbcs', 'WBCs'], ['food', 'Undigested Food Particles'], ['fat', 'Fat Globules'], ['bacterial', 'Excessive Bacterial Flora'], ['yeast', 'Yeast'], ['none', 'No Significant Abnormality']])}
+
+          <h4>4. FINAL REPORT</h4>
+          ${checkGroup('fe_final_report', 'Final Report', [['normal', 'NORMAL FECAL EXAMINATION'], ['parasitic', 'PARASITIC INFECTION DETECTED'], ['protozoal', 'PROTOZOAL INFECTION DETECTED'], ['inflammation', 'INTESTINAL INFLAMMATION SUSPECTED'], ['other', 'OTHER']])}
+          ${field('fe_final_other', 'Final Report Other', d.final_other)}
+          ${checkGroup('fe_microscopic_method', 'Microscopic Method', [['direct_smear', 'Direct Smear'], ['flotation', 'Flotation'], ['sedimentation', 'Sedimentation']])}
+          <div class="field-row">
+            <label class="main-label" for="fe_remarks">Remarks</label>
+            <textarea id="fe_remarks" placeholder="Leave blank for handwriting lines...">${LabApp.escapeHtml(d.remarks)}</textarea>
+          </div>
+          ${field('fe_examined_by', 'Examined By', d.examined_by)}
+        </div>
+      `;
+    }
+
     function collectTravel() {
       if (!document.getElementById('travelForm')) return LabApp.getTravel();
       return {
@@ -905,6 +962,37 @@
       };
     }
 
+    function collectFecal() {
+      if (!document.getElementById('fecalForm')) return LabApp.getFecal();
+      return {
+        patient_name: val('fe_patient_name'),
+        species: collectChecked('fe_species'),
+        age: val('fe_age'),
+        sex: collectChecked('fe_sex'),
+        owner: val('fe_owner'),
+        date: val('fe_date'),
+        colour: collectChecked('fe_colour'),
+        consistency: collectChecked('fe_consistency'),
+        mucus: collectChecked('fe_mucus'),
+        blood: collectChecked('fe_blood'),
+        visible_parasites: collectChecked('fe_visible_parasites'),
+        ova: collectChecked('fe_ova'),
+        coccidia: collectChecked('fe_coccidia'),
+        giardia_cysts: collectChecked('fe_giardia_cysts'),
+        trophozoites: collectChecked('fe_trophozoites'),
+        helminths: collectChecked('fe_helminths'),
+        helminth_other: val('fe_helminth_other'),
+        protozoa: collectChecked('fe_protozoa'),
+        protozoa_other: val('fe_protozoa_other'),
+        other_findings: collectChecked('fe_other_findings'),
+        final_report: collectChecked('fe_final_report'),
+        final_other: val('fe_final_other'),
+        microscopic_method: collectChecked('fe_microscopic_method'),
+        remarks: document.getElementById('fe_remarks')?.value.trim() || '',
+        examined_by: val('fe_examined_by'),
+      };
+    }
+
     function collectState() {
       const draft = LabApp.getDraft();
       const results = { ...(draft.results || {}) };
@@ -940,6 +1028,7 @@
       if (hasPanel('SURGICAL_CONSENT')) forms.SURGICAL_CONSENT = collectConsent();
       if (hasPanel('TRAVEL_CERT')) forms.TRAVEL_CERT = collectTravel();
       if (hasPanel('BLOOD_CROSSMATCH')) forms.BLOOD_CROSSMATCH = collectCrossmatch();
+      if (hasPanel('FECAL_EXAMINATION')) forms.FECAL_EXAMINATION = collectFecal();
 
       return {
         panel_ids: (draft.panel_ids || []).map(Number).filter(Boolean),
@@ -1151,6 +1240,17 @@
               <button type="button" class="btn-remove-panel" data-remove-panel="${panel.id}" title="Remove this panel">Remove</button>
             </div>
             ${crossmatchFormHtml(LabApp.getCrossmatch(draft))}
+          </div>`;
+        }
+
+        if (code === 'FECAL_EXAMINATION') {
+          return `
+          <div class="result-block" data-panel-id="${panel.id}" data-panel-code="${LabApp.escapeHtml(panel.code)}">
+            <div class="result-block-head">
+              <h3>${LabApp.escapeHtml(panel.name || panel.code)}</h3>
+              <button type="button" class="btn-remove-panel" data-remove-panel="${panel.id}" title="Remove this panel">Remove</button>
+            </div>
+            ${fecalFormHtml(LabApp.getFecal(draft))}
           </div>`;
         }
 
