@@ -148,7 +148,7 @@
     </div>
   </div>
 
-  <script src="/api/static/app.js?v=35"></script>
+  <script src="/api/static/app.js?v=37"></script>
   <script>
     let allPanels = [];
     let species = 'Dog';
@@ -859,17 +859,7 @@
         </div>`;
       return `
         <div class="skin-editor" id="fecalForm">
-          <p class="hint" style="margin-top:0;">Patient details are filled from the report. Tick the findings below. Signatures always print blank.</p>
-
-          <h4>Patient Information</h4>
-          <div class="doc-edit-grid">
-            ${field('fe_patient_name', 'Patient Name', d.patient_name)}
-            ${checkGroup('fe_species', 'Species', [['cat', 'Cat'], ['dog', 'Dog'], ['other', 'Other']])}
-            ${field('fe_age', 'Age', d.age)}
-            ${checkGroup('fe_sex', 'Sex', [['male', 'Male'], ['female', 'Female']])}
-            ${field('fe_owner', 'Owner', d.owner)}
-            ${field('fe_date', 'Date', d.date)}
-          </div>
+          <p class="hint" style="margin-top:0;">Tick the findings below. Signatures always print blank.</p>
 
           <h4>1. MACROSCOPIC EXAMINATION</h4>
           ${checkGroup('fe_colour', 'Colour', [['brown', 'Brown'], ['dark_brown', 'Dark Brown'], ['yellow', 'Yellow'], ['green', 'Green'], ['black', 'Black'], ['red', 'Red']])}
@@ -965,12 +955,6 @@
     function collectFecal() {
       if (!document.getElementById('fecalForm')) return LabApp.getFecal();
       return {
-        patient_name: val('fe_patient_name'),
-        species: collectChecked('fe_species'),
-        age: val('fe_age'),
-        sex: collectChecked('fe_sex'),
-        owner: val('fe_owner'),
-        date: val('fe_date'),
         colour: collectChecked('fe_colour'),
         consistency: collectChecked('fe_consistency'),
         mucus: collectChecked('fe_mucus'),

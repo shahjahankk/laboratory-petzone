@@ -1,7 +1,7 @@
 const LabApp = {
   tokenKey: 'lab_token',
   draftKey: 'lab_report_draft',
-  version: 12,
+  version: 14,
 
   getToken() {
     return localStorage.getItem(this.tokenKey) || '';
@@ -733,12 +733,6 @@ const LabApp = {
 
   emptyFecal() {
     return {
-      patient_name: '',
-      species: [],
-      age: '',
-      sex: [],
-      owner: '',
-      date: '',
       colour: [],
       consistency: [],
       mucus: [],
@@ -764,16 +758,8 @@ const LabApp = {
   getFecal(draft) {
     const d = draft || this.getDraft();
     const saved = (d.forms && d.forms.FECAL_EXAMINATION) || {};
-    const species = String(d.species || '').toLowerCase();
-    const sex = String(d.sex || '').toLowerCase();
     return {
       ...this.emptyFecal(),
-      patient_name: d.pet_name || '',
-      species: species.includes('cat') ? ['cat'] : (species.includes('dog') ? ['dog'] : []),
-      age: d.age || '',
-      sex: sex.includes('female') ? ['female'] : (sex.includes('male') ? ['male'] : []),
-      owner: d.patient_name || '',
-      date: d.report_date || this.today(),
       examined_by: d.referring_vet || '',
       ...saved,
     };
@@ -1151,19 +1137,7 @@ const LabApp = {
     const ticks = (arr, options) => options.map(([key, label]) => `<span>${m(arr, key)} ${label}</span>`).join('');
     return `
       <section class="skin-form">
-        <p><strong>PET ZONE ANIMAL HOSPITAL</strong></p>
         <h2>FECAL EXAMINATION REPORT</h2>
-        <div class="skin-section">
-          <h3>Patient Information</h3>
-          <div class="doc-grid">
-            <p><strong>Patient Name:</strong> ${this.fillLine(d.patient_name)}</p>
-            <p><strong>Species:</strong> ${ticks(d.species, [['cat', 'Cat'], ['dog', 'Dog'], ['other', 'Other']])}</p>
-            <p><strong>Age:</strong> ${this.fillLine(d.age)}</p>
-            <p><strong>Sex:</strong> ${ticks(d.sex, [['male', 'Male'], ['female', 'Female']])}</p>
-            <p><strong>Owner:</strong> ${this.fillLine(d.owner)}</p>
-            <p><strong>Date:</strong> ${this.fillLine(d.date)}</p>
-          </div>
-        </div>
         <div class="skin-section">
           <h3>1. MACROSCOPIC EXAMINATION</h3>
           <p><strong>Colour:</strong> ${ticks(d.colour, [['brown', 'Brown'], ['dark_brown', 'Dark Brown'], ['yellow', 'Yellow'], ['green', 'Green'], ['black', 'Black'], ['red', 'Red']])}</p>
@@ -1206,7 +1180,6 @@ const LabApp = {
           ${this.fillBlock(d.remarks, 2)}
           <div class="doc-grid">
             <p><strong>Examined By:</strong> ${this.fillLine(d.examined_by)}</p>
-            <p><strong>Signature &amp; Stamp:</strong> <span class="blank-line wide"></span></p>
           </div>
         </div>
       </section>
