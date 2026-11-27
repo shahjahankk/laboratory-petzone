@@ -922,7 +922,7 @@ const LabApp = {
             <p><strong>Age:</strong> ${this.fillLine(d.age)}</p>
             <p><strong>Color / Markings:</strong> ${this.fillLine(d.color)}</p>
             <p class="doc-span"><strong>Planned Procedure:</strong> ${this.fillLine(d.procedure)}</p>
-            <p><strong>Date of Surgery:</strong> ${this.fillLine(d.date_of_surgery)}</p>
+            <p><strong>Date of Surgery:</strong> ${this.fillLine('')}</p>
           </div>
         </div>
         <div class="skin-section">
@@ -948,8 +948,7 @@ const LabApp = {
           <p class="doc-intro">I declare that I am the legal owner or authorized agent of the above-mentioned animal. I have read and fully understand the nature of the procedure, the risks involved, and the financial responsibility.</p>
           <div class="doc-grid">
             <p><strong>Owner’s Signature:</strong> <span class="blank-line wide"></span></p>
-            <p><strong>Date:</strong> ${this.fillLine(d.owner_sign_date)}</p>
-            <p class="doc-span"><strong>Witness Name &amp; Signature:</strong> ${this.fillLine(d.witness)} <span class="blank-line"></span></p>
+            <p><strong>Date:</strong> ${this.fillLine('')}</p>
           </div>
         </div>
         <div class="skin-section">
@@ -957,9 +956,7 @@ const LabApp = {
           <div class="doc-grid">
             <p><strong>Veterinarian’s Name:</strong> ${this.fillLine(d.vet_name)}</p>
             <p><strong>Qualification:</strong> ${this.fillLine(d.vet_qualification)}</p>
-            <p><strong>Reg. No.:</strong> ${this.fillLine(d.vet_reg)}</p>
-            <p><strong>Date:</strong> ${this.fillLine(d.vet_date)}</p>
-            <p class="doc-span"><strong>Signature &amp; Stamp:</strong> <span class="blank-line wide"></span></p>
+            <p><strong>Date:</strong> ${this.fillLine('')}</p>
           </div>
         </div>
       </section>

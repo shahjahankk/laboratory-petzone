@@ -625,7 +625,6 @@
             ${field('sc_age', 'Age', d.age)}
             ${field('sc_color', 'Color / Markings', d.color)}
             ${field('sc_procedure', 'Planned Procedure', d.procedure, 'e.g. OVH, castration, mass removal')}
-            ${field('sc_date_of_surgery', 'Date of Surgery', d.date_of_surgery)}
           </div>
           <h4>Emergency treatment</h4>
           <div class="field-row">
@@ -640,12 +639,8 @@
           </div>
           <h4>Owner / Veterinarian (printed)</h4>
           <div class="doc-edit-grid">
-            ${field('sc_owner_sign_date', 'Owner sign date', d.owner_sign_date)}
-            ${field('sc_witness', 'Witness name', d.witness)}
             ${field('sc_vet_name', "Veterinarian's Name", d.vet_name)}
             ${field('sc_vet_qualification', 'Qualification', d.vet_qualification)}
-            ${field('sc_vet_reg', 'Reg. No.', d.vet_reg)}
-            ${field('sc_vet_date', 'Vet date', d.vet_date)}
           </div>
         </div>
       `;
@@ -753,15 +748,10 @@
         age: val('sc_age'),
         color: val('sc_color'),
         procedure: val('sc_procedure'),
-        date_of_surgery: val('sc_date_of_surgery'),
         emergency: document.querySelector('input[name="sc_emergency"]:checked')?.value || '',
         additional_notes: document.getElementById('sc_additional_notes')?.value.trim() || '',
-        owner_sign_date: val('sc_owner_sign_date'),
-        witness: val('sc_witness'),
         vet_name: val('sc_vet_name'),
         vet_qualification: val('sc_vet_qualification'),
-        vet_reg: val('sc_vet_reg'),
-        vet_date: val('sc_vet_date'),
       };
     }
 
