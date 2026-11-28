@@ -118,7 +118,8 @@ INSERT INTO lab_test_panels (code, name, description, display_order) VALUES
 ('FNA_CYTOLOGY', 'FNA Cytology', 'Fine needle aspirate cytology', 11),
 ('SURGICAL_CONSENT', 'Surgical Consent Form', 'Editable surgical consent', 12),
 ('TRAVEL_CERT', 'Travel Health Certificate', 'Animal health certificate for travel', 13),
-('FECAL_EXAMINATION', 'FECAL EXAMINATION REPORT', 'Structured fecal examination — macroscopic, microscopic and final report', 15)
+('FECAL_EXAMINATION', 'FECAL EXAMINATION REPORT', 'Structured fecal examination — macroscopic, microscopic and final report', 15),
+('EAR_SWAB', 'EAR SWAB EXAMINATION', 'Structured ear cytology — clinical history, sample details, both ears and impression', 16)
 ON DUPLICATE KEY UPDATE name = VALUES(name);
 
 INSERT INTO lab_test_parameters (panel_id, code, name, unit, reference_range_dog, reference_range_cat, reference_range, display_order)
@@ -236,7 +237,7 @@ WHERE p.code IN ('BLOOD_PARASITE', 'FNA_CYTOLOGY')
 INSERT INTO lab_test_parameters (panel_id, code, name, unit, reference_range_dog, reference_range_cat, reference_range, display_order)
 SELECT p.id, 'NOTES', 'Notes', '', '—', '—', '—', 1
 FROM lab_test_panels p
-WHERE p.code IN ('SURGICAL_CONSENT', 'TRAVEL_CERT', 'FECAL_EXAMINATION')
+WHERE p.code IN ('SURGICAL_CONSENT', 'TRAVEL_CERT', 'FECAL_EXAMINATION', 'EAR_SWAB')
   AND NOT EXISTS (SELECT 1 FROM lab_test_parameters tp WHERE tp.panel_id = p.id AND tp.code = 'NOTES');
 
 CREATE TABLE IF NOT EXISTS lab_report_images (

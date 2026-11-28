@@ -148,7 +148,7 @@
     </div>
   </div>
 
-  <script src="/api/static/app.js?v=37"></script>
+  <script src="/api/static/app.js?v=38"></script>
   <script>
     let allPanels = [];
     let species = 'Dog';
@@ -894,6 +894,68 @@
       `;
     }
 
+    function earSwabFormHtml(data) {
+      const d = { ...LabApp.emptyEarSwab(), ...(data || {}) };
+      const on = (arr, key) => Array.isArray(arr) && arr.includes(key);
+      const checkGroup = (name, label, options) => `
+        <div class="field-row">
+          <label class="main-label">${label}</label>
+          <div class="tick-grid">
+            ${options.map(([value, text]) => tick(name, value, text, on(d[name], value))).join('')}
+          </div>
+        </div>`;
+      const severityGroup = (name, label) => checkGroup(name, label, [['absent', 'Absent'], ['few', 'Few'], ['moderate', 'Moderate'], ['numerous', 'Numerous']]);
+      const miteGroup = (name, label) => checkGroup(name, label, [['not_seen', 'Not seen'], ['seen', 'Seen']]);
+      return `
+        <div class="skin-editor" id="earSwabForm">
+          <p class="hint" style="margin-top:0;">Tick the findings below. Free-text areas print as written; blank areas print handwriting lines.</p>
+
+          <h4>1. Clinical History</h4>
+          ${checkGroup('es_clinical_history', 'Clinical History', [['scratching', 'Ear scratching'], ['head_shaking', 'Head shaking'], ['discharge', 'Ear discharge'], ['odor', 'Ear odor'], ['redness', 'Redness / Inflammation'], ['pain', 'Pain on examination'], ['previous_infection', 'Previous ear infection'], ['other', 'Other']])}
+          ${field('es_clinical_other', 'Clinical History Other', d.clinical_other)}
+
+          <h4>2. Ear Sample Details</h4>
+          ${checkGroup('es_ear_side', 'Sample collected from', [['right', 'Right Ear (OD)'], ['left', 'Left Ear (OS)'], ['both', 'Both Ears']])}
+          ${checkGroup('es_sample_type', 'Sample type', [['swab', 'Swab'], ['discharge', 'Discharge']])}
+          ${checkGroup('es_discharge_appearance', 'Discharge appearance', [['dry_crusty', 'Dry / Crusty'], ['brown_dark', 'Brown / Dark'], ['yellow_purulent', 'Yellow / Purulent'], ['waxy', 'Waxy'], ['bloody', 'Bloody'], ['other', 'Other']])}
+          ${field('es_discharge_other', 'Discharge Appearance Other', d.discharge_other)}
+
+          <h4>3. Microscopic Examination (Ear Cytology)</h4>
+          <h4>Right Ear</h4>
+          ${severityGroup('es_right_yeast', 'Yeast cells (Malassezia)')}
+          ${severityGroup('es_right_cocci', 'Cocci bacteria')}
+          ${severityGroup('es_right_rods', 'Rod-shaped bacteria')}
+          ${severityGroup('es_right_inflammatory', 'Inflammatory cells')}
+          ${miteGroup('es_right_mites', 'Ear mites / Eggs')}
+
+          <h4>Left Ear</h4>
+          ${severityGroup('es_left_yeast', 'Yeast cells (Malassezia)')}
+          ${severityGroup('es_left_cocci', 'Cocci bacteria')}
+          ${severityGroup('es_left_rods', 'Rod-shaped bacteria')}
+          ${severityGroup('es_left_inflammatory', 'Inflammatory cells')}
+          ${miteGroup('es_left_mites', 'Ear mites / Eggs')}
+
+          <h4>4. Microscopic Findings / Remarks</h4>
+          <div class="field-row">
+            <label class="main-label" for="es_microscopic_remarks">Microscopic Findings / Remarks</label>
+            <textarea id="es_microscopic_remarks" placeholder="Leave blank for handwriting lines...">${LabApp.escapeHtml(d.microscopic_remarks)}</textarea>
+          </div>
+
+          <h4>5. Laboratory Impression</h4>
+          ${checkGroup('es_impression', 'Laboratory Impression', [['normal', 'Normal ear cytology'], ['yeast', 'Yeast overgrowth'], ['bacterial', 'Bacterial otitis'], ['mixed', 'Mixed bacterial and yeast infection'], ['mite', 'Suspected ear mite infestation'], ['inflammatory', 'Inflammatory otitis'], ['other', 'Other']])}
+          ${field('es_impression_other', 'Impression Other', d.impression_other)}
+
+          <h4>6. Recommendations</h4>
+          ${checkGroup('es_recommendations', 'Recommendations', [['cleaning', 'Ear cleaning'], ['antifungal', 'Topical antifungal treatment'], ['antibacterial', 'Topical antibacterial treatment'], ['antiparasitic', 'Antiparasitic treatment'], ['culture', 'Further culture and sensitivity'], ['recheck', 'Re-examination / Repeat cytology']])}
+          <div class="field-row">
+            <label class="main-label" for="es_additional_recommendations">Additional recommendations</label>
+            <textarea id="es_additional_recommendations" placeholder="Leave blank for handwriting lines...">${LabApp.escapeHtml(d.additional_recommendations)}</textarea>
+          </div>
+          ${field('es_examined_by', 'Examined By', d.examined_by)}
+        </div>
+      `;
+    }
+
     function collectTravel() {
       if (!document.getElementById('travelForm')) return LabApp.getTravel();
       return {
@@ -977,6 +1039,34 @@
       };
     }
 
+    function collectEarSwab() {
+      if (!document.getElementById('earSwabForm')) return LabApp.getEarSwab();
+      return {
+        clinical_history: collectChecked('es_clinical_history'),
+        clinical_other: val('es_clinical_other'),
+        ear_side: collectChecked('es_ear_side'),
+        sample_type: collectChecked('es_sample_type'),
+        discharge_appearance: collectChecked('es_discharge_appearance'),
+        discharge_other: val('es_discharge_other'),
+        right_yeast: collectChecked('es_right_yeast'),
+        right_cocci: collectChecked('es_right_cocci'),
+        right_rods: collectChecked('es_right_rods'),
+        right_inflammatory: collectChecked('es_right_inflammatory'),
+        right_mites: collectChecked('es_right_mites'),
+        left_yeast: collectChecked('es_left_yeast'),
+        left_cocci: collectChecked('es_left_cocci'),
+        left_rods: collectChecked('es_left_rods'),
+        left_inflammatory: collectChecked('es_left_inflammatory'),
+        left_mites: collectChecked('es_left_mites'),
+        microscopic_remarks: document.getElementById('es_microscopic_remarks')?.value.trim() || '',
+        impression: collectChecked('es_impression'),
+        impression_other: val('es_impression_other'),
+        recommendations: collectChecked('es_recommendations'),
+        additional_recommendations: document.getElementById('es_additional_recommendations')?.value.trim() || '',
+        examined_by: val('es_examined_by'),
+      };
+    }
+
     function collectState() {
       const draft = LabApp.getDraft();
       const results = { ...(draft.results || {}) };
@@ -1013,6 +1103,7 @@
       if (hasPanel('TRAVEL_CERT')) forms.TRAVEL_CERT = collectTravel();
       if (hasPanel('BLOOD_CROSSMATCH')) forms.BLOOD_CROSSMATCH = collectCrossmatch();
       if (hasPanel('FECAL_EXAMINATION')) forms.FECAL_EXAMINATION = collectFecal();
+      if (hasPanel('EAR_SWAB')) forms.EAR_SWAB = collectEarSwab();
 
       return {
         panel_ids: (draft.panel_ids || []).map(Number).filter(Boolean),
@@ -1235,6 +1326,17 @@
               <button type="button" class="btn-remove-panel" data-remove-panel="${panel.id}" title="Remove this panel">Remove</button>
             </div>
             ${fecalFormHtml(LabApp.getFecal(draft))}
+          </div>`;
+        }
+
+        if (code === 'EAR_SWAB') {
+          return `
+          <div class="result-block" data-panel-id="${panel.id}" data-panel-code="${LabApp.escapeHtml(panel.code)}">
+            <div class="result-block-head">
+              <h3>${LabApp.escapeHtml(panel.name || panel.code)}</h3>
+              <button type="button" class="btn-remove-panel" data-remove-panel="${panel.id}" title="Remove this panel">Remove</button>
+            </div>
+            ${earSwabFormHtml(LabApp.getEarSwab(draft))}
           </div>`;
         }
 

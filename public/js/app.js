@@ -1,7 +1,7 @@
 const LabApp = {
   tokenKey: 'lab_token',
   draftKey: 'lab_report_draft',
-  version: 14,
+  version: 15,
 
   getToken() {
     return localStorage.getItem(this.tokenKey) || '';
@@ -514,7 +514,7 @@ const LabApp = {
     `;
   },
 
-  FORM_PANEL_CODES: ['SKIN_SCRAPING', 'ULTRASOUND', 'BLOOD_PARASITE', 'FNA_CYTOLOGY', 'SURGICAL_CONSENT', 'TRAVEL_CERT', 'BLOOD_CROSSMATCH', 'FECAL_EXAMINATION'],
+  FORM_PANEL_CODES: ['SKIN_SCRAPING', 'ULTRASOUND', 'BLOOD_PARASITE', 'FNA_CYTOLOGY', 'SURGICAL_CONSENT', 'TRAVEL_CERT', 'BLOOD_CROSSMATCH', 'FECAL_EXAMINATION', 'EAR_SWAB'],
   DOC_PANEL_CODES: ['SURGICAL_CONSENT', 'TRAVEL_CERT'],
 
   isFormPanel(code) {
@@ -760,6 +760,43 @@ const LabApp = {
     const saved = (d.forms && d.forms.FECAL_EXAMINATION) || {};
     return {
       ...this.emptyFecal(),
+      examined_by: d.referring_vet || '',
+      ...saved,
+    };
+  },
+
+  emptyEarSwab() {
+    return {
+      clinical_history: [],
+      clinical_other: '',
+      ear_side: [],
+      sample_type: [],
+      discharge_appearance: [],
+      discharge_other: '',
+      right_yeast: [],
+      right_cocci: [],
+      right_rods: [],
+      right_inflammatory: [],
+      right_mites: [],
+      left_yeast: [],
+      left_cocci: [],
+      left_rods: [],
+      left_inflammatory: [],
+      left_mites: [],
+      microscopic_remarks: '',
+      impression: [],
+      impression_other: '',
+      recommendations: [],
+      additional_recommendations: '',
+      examined_by: '',
+    };
+  },
+
+  getEarSwab(draft) {
+    const d = draft || this.getDraft();
+    const saved = (d.forms && d.forms.EAR_SWAB) || {};
+    return {
+      ...this.emptyEarSwab(),
       examined_by: d.referring_vet || '',
       ...saved,
     };
@@ -1186,6 +1223,74 @@ const LabApp = {
     `;
   },
 
+  renderEarSwabHtml(data) {
+    const d = { ...this.emptyEarSwab(), ...(data || {}) };
+    const has = (arr, key) => Array.isArray(arr) && arr.includes(key);
+    const m = (arr, key) => this.mark(has(arr, key));
+    const ticks = (arr, options) => options.map(([key, label]) => `<span>${m(arr, key)} ${label}</span>`).join('');
+    const severity = (arr) => ticks(arr, [['absent', 'Absent'], ['few', 'Few'], ['moderate', 'Moderate'], ['numerous', 'Numerous']]);
+    const mites = (arr) => ticks(arr, [['not_seen', 'Not seen'], ['seen', 'Seen']]);
+    return `
+      <section class="skin-form">
+        <h2>EAR SWAB EXAMINATION</h2>
+        <div class="skin-section">
+          <h3>1. Clinical History</h3>
+          <div class="tick-row">
+            ${ticks(d.clinical_history, [['scratching', 'Ear scratching'], ['head_shaking', 'Head shaking'], ['discharge', 'Ear discharge'], ['odor', 'Ear odor'], ['redness', 'Redness / Inflammation'], ['pain', 'Pain on examination'], ['previous_infection', 'Previous ear infection'], ['other', 'Other:']])}
+            <span>${this.fillLine(d.clinical_other)}</span>
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>2. Ear Sample Details</h3>
+          <p><strong>Sample collected from:</strong> ${ticks(d.ear_side, [['right', 'Right Ear (OD)'], ['left', 'Left Ear (OS)'], ['both', 'Both Ears']])}</p>
+          <p><strong>Sample type:</strong> ${ticks(d.sample_type, [['swab', 'Swab'], ['discharge', 'Discharge']])}</p>
+          <p><strong>Discharge appearance:</strong></p>
+          <div class="tick-row">
+            ${ticks(d.discharge_appearance, [['dry_crusty', 'Dry / Crusty'], ['brown_dark', 'Brown / Dark'], ['yellow_purulent', 'Yellow / Purulent'], ['waxy', 'Waxy'], ['bloody', 'Bloody'], ['other', 'Other:']])}
+            <span>${this.fillLine(d.discharge_other)}</span>
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>3. Microscopic Examination (Ear Cytology)</h3>
+          <p><strong>Right Ear</strong></p>
+          <p><strong>Yeast cells (Malassezia):</strong> ${severity(d.right_yeast)}</p>
+          <p><strong>Cocci bacteria:</strong> ${severity(d.right_cocci)}</p>
+          <p><strong>Rod-shaped bacteria:</strong> ${severity(d.right_rods)}</p>
+          <p><strong>Inflammatory cells:</strong> ${severity(d.right_inflammatory)}</p>
+          <p><strong>Ear mites / Eggs:</strong> ${mites(d.right_mites)}</p>
+          <p><strong>Left Ear</strong></p>
+          <p><strong>Yeast cells (Malassezia):</strong> ${severity(d.left_yeast)}</p>
+          <p><strong>Cocci bacteria:</strong> ${severity(d.left_cocci)}</p>
+          <p><strong>Rod-shaped bacteria:</strong> ${severity(d.left_rods)}</p>
+          <p><strong>Inflammatory cells:</strong> ${severity(d.left_inflammatory)}</p>
+          <p><strong>Ear mites / Eggs:</strong> ${mites(d.left_mites)}</p>
+        </div>
+        <div class="skin-section">
+          <h3>4. Microscopic Findings / Remarks</h3>
+          ${this.fillBlock(d.microscopic_remarks, 3)}
+        </div>
+        <div class="skin-section">
+          <h3>5. Laboratory Impression</h3>
+          <div class="tick-row">
+            ${ticks(d.impression, [['normal', 'Normal ear cytology'], ['yeast', 'Yeast overgrowth'], ['bacterial', 'Bacterial otitis'], ['mixed', 'Mixed bacterial and yeast infection'], ['mite', 'Suspected ear mite infestation'], ['inflammatory', 'Inflammatory otitis'], ['other', 'Other:']])}
+            <span>${this.fillLine(d.impression_other)}</span>
+          </div>
+        </div>
+        <div class="skin-section">
+          <h3>6. Recommendations</h3>
+          <div class="tick-row">
+            ${ticks(d.recommendations, [['cleaning', 'Ear cleaning'], ['antifungal', 'Topical antifungal treatment'], ['antibacterial', 'Topical antibacterial treatment'], ['antiparasitic', 'Antiparasitic treatment'], ['culture', 'Further culture and sensitivity'], ['recheck', 'Re-examination / Repeat cytology']])}
+          </div>
+          <p><strong>Additional recommendations:</strong></p>
+          ${this.fillBlock(d.additional_recommendations, 2)}
+          <div class="doc-grid">
+            <p><strong>Examined By:</strong> ${this.fillLine(d.examined_by)}</p>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
   renderSpecialPanelHtml(code, draftOrReport) {
     const c = String(code || '').toUpperCase();
     const forms = (draftOrReport && draftOrReport.forms) || {};
@@ -1197,6 +1302,7 @@ const LabApp = {
     if (c === 'TRAVEL_CERT') return this.renderTravelHtml(this.getTravel(draftOrReport));
     if (c === 'BLOOD_CROSSMATCH') return this.renderCrossmatchHtml(this.getCrossmatch(draftOrReport));
     if (c === 'FECAL_EXAMINATION') return this.renderFecalHtml(this.getFecal(draftOrReport));
+    if (c === 'EAR_SWAB') return this.renderEarSwabHtml(this.getEarSwab(draftOrReport));
     return '';
   },
 
